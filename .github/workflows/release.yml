@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+env:
+  # 产物矩阵。Windows 打 zip（解压工具默认支持），其余打 tar.gz。
+  # 注意：除 linux/amd64 外，其余平台目前仅保证「能编译、能启动」，未做完整链路实测。
+  TARGETS: "linux/amd64 linux/arm64 darwin/arm64 darwin/amd64 windows/amd64"
+
 jobs:
   release:
     name: 构建并发布 ${{ github.ref_name }}
@@ -28,28 +33,40 @@ jobs:
           version="${GITHUB_REF_NAME#v}"
           mkdir -p dist build
 
-          for target in linux/amd64 linux/arm64; do
+          for target in $TARGETS; do
             goos="${target%/*}"
             goarch="${target#*/}"
+            ext=""
+            if [ "$goos" = "windows" ]; then ext=".exe"; fi
+
             name="starbridge_${version}_${goos}_${goarch}"
             work="build/${name}"
             mkdir -p "$work"
 
             GOOS="$goos" GOARCH="$goarch" CGO_ENABLED=0 \
-              go build -trimpath -ldflags="-s -w" -o "$work/starbridge" ./cmd/starbridge
+              go build -trimpath -ldflags="-s -w" -o "$work/starbridge${ext}" ./cmd/starbridge
             GOOS="$goos" GOARCH="$goarch" CGO_ENABLED=0 \
-              go build -trimpath -ldflags="-s -w" -o "$work/blindbox" ./cmd/blindbox
+              go build -trimpath -ldflags="-s -w" -o "$work/blindbox${ext}" ./cmd/blindbox
 
             cp README.md LICENSE config.example.yaml blindbox.example.yaml "$work/"
-            mkdir -p "$work/deploy"
-            cp -r deploy/. "$work/deploy/"
 
-            # --owner/--group 归一化为 root，避免以 root 解包后文件属主变成 CI 的 runner(uid 1001)
-            tar -C build --owner=0 --group=0 --numeric-owner -czf "dist/${name}.tar.gz" "$name"
-            echo "已打包 dist/${name}.tar.gz"
+            # deploy/ 里是 systemd 单元，只对 Linux 有意义；Windows 包不带，避免误导
+            if [ "$goos" = "linux" ]; then
+              mkdir -p "$work/deploy"
+              cp -r deploy/. "$work/deploy/"
+            fi
+
+            if [ "$goos" = "windows" ]; then
+              ( cd build && zip -qr "../dist/${name}.zip" "$name" )
+              echo "已打包 dist/${name}.zip"
+            else
+              # --owner/--group 归一化为 root，避免以 root 解包后文件属主变成 CI 的 runner(uid 1001)
+              tar -C build --owner=0 --group=0 --numeric-owner -czf "dist/${name}.tar.gz" "$name"
+              echo "已打包 dist/${name}.tar.gz"
+            fi
           done
 
-          ( cd dist && sha256sum ./*.tar.gz > SHA256SUMS && cat SHA256SUMS )
+          ( cd dist && sha256sum ./* > SHA256SUMS && cat SHA256SUMS )
 
       - name: 创建 GitHub Release
         env:

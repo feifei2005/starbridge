@@ -50,13 +50,33 @@ StarBridge 主动连接 QQ Gateway；StarBot 把 StarBridge 当作 mirai-api-htt
 
 不想自己编译可以直接取 [Releases](https://github.com/feifei2005/starbridge/releases)：
 
-```
-starbridge_<版本>_linux_amd64.tar.gz
-starbridge_<版本>_linux_arm64.tar.gz
-```
+| 平台 | 文件 | 实测状态 |
+|---|---|---|
+| Linux x86-64 | `starbridge_<版本>_linux_amd64.tar.gz` | ✅ 生产环境长期运行 |
+| Linux ARM64 | `starbridge_<版本>_linux_arm64.tar.gz` | ⚠️ 仅交叉编译验证，未实机运行 |
+| macOS Apple Silicon | `starbridge_<版本>_darwin_arm64.tar.gz` | ⚠️ 仅交叉编译验证 |
+| macOS Intel | `starbridge_<版本>_darwin_amd64.tar.gz` | ⚠️ 仅交叉编译验证 |
+| Windows x86-64 | `starbridge_<版本>_windows_amd64.zip` | ⚠️ **未经实测**，见下 |
 
-每个包里含 `starbridge`、`blindbox` 两个二进制，以及示例配置、`deploy/`（systemd 单元与环境变量模板）、
-`LICENSE` 和 `README.md`；校验值见同页 `SHA256SUMS`。
+包内含 `starbridge`、`blindbox` 两个静态二进制（CGO 关闭、已 strip）、示例配置、`LICENSE`、`README.md`；
+Linux 包额外带 `deploy/`（systemd 单元与环境变量模板）。校验值见同页 `SHA256SUMS`。
+
+### Windows：能编译、能启动，但没有跑过完整链路
+
+Windows 产物只是为了让 Win 用户能先上手，**没有在真实 Windows 上做过端到端验证**。已知情况：
+
+- 交叉编译通过，`starbridge.exe` / `blindbox.exe` 可执行，`-h`、缺配置报错等基本行为正常；
+- 未验证：QQ Gateway 长连接在 Windows 下的重连、主动推送、Redis 映射、媒体上传；
+- Windows 包**不含** `deploy/`——那里只有 systemd 单元。需要开机自启请自行用
+  `sc.exe create`、[NSSM](https://nssm.cc/) 或任务计划程序包装；
+- 进程退出走 Ctrl+C（Windows 没有 SIGTERM 语义），日志里的路径分隔符也未逐一确认。
+
+要在 Windows 上正式跑，建议直接用 **WSL2** 或一台 Linux 服务器；Windows 原生版本欢迎试跑后反馈 issue。
+
+### macOS：只验证了能编译
+
+`darwin/arm64`、`darwin/amd64` 均为交叉编译产物，未与 StarBot 联调。首次运行可能被 Gatekeeper 拦，
+需 `xattr -d com.apple.quarantine ./starbridge` 或右键「打开」。
 
 ## 最短测试流程
 
@@ -123,6 +143,8 @@ curl http://127.0.0.1:7830/healthz
 - 语音、文件、戳一戳、群管理等 Mirai 能力不能完全等价迁移；官方新增的群成员管理、禁言、
   入群审批接口多处于内邀白名单，暂未接入。
 - 正式切换前必须保留现有 Overflow/NapCat 环境，完成主动消息、群映射、用户映射和生产 Redis 数据验证后再停旧环境。
+- 平台支持：Linux 是唯一实测平台；macOS 仅编译验证；**Windows 原生版本未经实测**，
+  细节见[下载预编译二进制](#下载预编译二进制)。
 
 ## API 对齐情况
 
