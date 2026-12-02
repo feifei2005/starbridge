@@ -1,5 +1,8 @@
 # StarBridge
 
+[![CI](https://github.com/feifei2005/starbridge/actions/workflows/ci.yml/badge.svg)](https://github.com/feifei2005/starbridge/actions/workflows/ci.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)](LICENSE)
+
 StarBridge 是一个 Go 编写的协议中间件，把 QQ 官方机器人 API v2.0 转换成 StarBot 2.0 使用的 mirai-api-http/Ariadne 0.9.8 子集。StarBot 仍然使用原群号、QQ号和 Redis 数据结构，不需要改写业务逻辑。
 
 ## 工作方式
@@ -42,6 +45,18 @@ StarBridge 主动连接 QQ Gateway；StarBot 把 StarBridge 当作 mirai-api-htt
 - [API 变更核对](docs/API变更核对.md)
 - [完整配置模板](config.example.yaml)
 - [接入可行性研究](StarBot接入QQ官方API可行性研究.md)
+
+## 下载预编译二进制
+
+不想自己编译可以直接取 [Releases](https://github.com/feifei2005/starbridge/releases)：
+
+```
+starbridge_<版本>_linux_amd64.tar.gz
+starbridge_<版本>_linux_arm64.tar.gz
+```
+
+每个包里含 `starbridge`、`blindbox` 两个二进制，以及示例配置、`deploy/`（systemd 单元与环境变量模板）、
+`LICENSE` 和 `README.md`；校验值见同页 `SHA256SUMS`。
 
 ## 最短测试流程
 
