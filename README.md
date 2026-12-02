@@ -65,8 +65,9 @@ Linux 包额外带 `deploy/`（systemd 单元与环境变量模板）。校验�
 
 Windows 产物只是为了让 Win 用户能先上手，**没有在真实 Windows 上做过端到端验证**。已知情况：
 
-- 交叉编译通过，`starbridge.exe` / `blindbox.exe` 可执行，`-h`、缺配置报错等基本行为正常；
-- 未验证：QQ Gateway 长连接在 Windows 下的重连、主动推送、Redis 映射、媒体上传；
+- **已验证**：交叉编译通过，`starbridge.exe` / `blindbox.exe` 能在 Windows 原生执行，
+  `-h`、缺配置报错等基本行为正常，中文日志无乱码；
+- **未验证**：QQ Gateway 长连接在 Windows 下的重连、主动推送、Redis 映射、媒体上传；
 - Windows 包**不含** `deploy/`——那里只有 systemd 单元。需要开机自启请自行用
   `sc.exe create`、[NSSM](https://nssm.cc/) 或任务计划程序包装；
 - 进程退出走 Ctrl+C（Windows 没有 SIGTERM 语义），日志里的路径分隔符也未逐一确认。
