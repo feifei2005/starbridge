@@ -44,7 +44,8 @@ jobs:
             mkdir -p "$work/deploy"
             cp -r deploy/. "$work/deploy/"
 
-            tar -C build -czf "dist/${name}.tar.gz" "$name"
+            # --owner/--group 归一化为 root，避免以 root 解包后文件属主变成 CI 的 runner(uid 1001)
+            tar -C build --owner=0 --group=0 --numeric-owner -czf "dist/${name}.tar.gz" "$name"
             echo "已打包 dist/${name}.tar.gz"
           done
 
