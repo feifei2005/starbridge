@@ -1,0 +1,22 @@
+[Unit]
+Description=StarBridge Blind Box (self-mute mini game)
+Wants=network-online.target
+After=network-online.target starbridge.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/blindbox
+ExecStart=/opt/blindbox/blindbox -config /opt/blindbox/config.yaml
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+StandardOutput=append:/opt/blindbox/blindbox.log
+StandardError=append:/opt/blindbox/blindbox.log
+
+[Install]
+WantedBy=multi-user.target

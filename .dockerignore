@@ -1,0 +1,6 @@
+.git
+.gitignore
+data
+config.yaml
+starbridge
+*.exe

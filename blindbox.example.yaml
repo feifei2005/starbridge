@@ -1,0 +1,45 @@
+# 禁言盲盒（自虐盲盒）——作为 StarBridge 的一个 Mirai 客户端运行。
+# 收到命令后按幂律分布抽一个时长，把发命令的人自己禁言，然后播报结果。
+
+mirai:
+  # 指向 StarBridge 的监听地址（默认 7830，不是 mirai-api-http 的 7827）
+  base_url: "http://127.0.0.1:7830"
+  # 必须与 StarBridge 的 mirai.account、StarBot 推送配置的 Bot.qq 完全一致
+  account: 3827125593
+  verify_key: "StarBot"
+
+blindbox:
+  # 不带前缀的命令词；下面 command_prefix 会额外接受 "/禁言盲盒"
+  command: "禁言盲盒"
+  command_prefix: "/"
+  # 必须 @ 机器人才触发。群里"接收消息"设成仅@时它本来就是必需的；
+  # 设成 false 则群里任何人打出这四个字都会开盒，容易被玩坏。
+  require_at: true
+  # 每人每天可开次数，0 表示不限（2026-11-16 起默认 0，仅靠 cooldown 节流）
+  daily_limit_per_user: 0
+  # 同一人两次开盒的最短间隔（秒）
+  cooldown_seconds: 60
+  # 当日次数落盘，重启不丢
+  state_file: "data/blindbox-state.json"
+
+  # 时长分布：幂律 f(x) ∝ x^(-alpha)，x ∈ [min_seconds, max_seconds]
+  #
+  # alpha=1.57 + 下限 30 秒 是一组算好的参数：
+  #   [20 天, 30 天] 占总概率 0.0400%（约 1/2500）
+  #   整体期望 87.4 分钟，中位数 101 秒
+  #   分布：≤1分 32.7% / 1-10分 49.3% / 10-60分 11.6% / 1-24时 5.5% / 1-20天 0.9%
+  # alpha 越大 → 越集中在短时长，长尾越稀有，期望越低。改完看启动日志的自检。
+  duration:
+    alpha: 1.57
+    min_seconds: 30
+    max_seconds: 2592000   # 30 天，官方单次禁言上限
+
+  # 播报文案，随机挑一条；占位：{name} {duration} {minutes} {seconds}
+  replies:
+    - "恭喜 {name} 抽中了 {duration} 禁言套餐！"
+    - "{name} 手气不错，开出 {duration} 静音大礼包。"
+    - "盲盒开启：{name} 获得 {duration} 禁言体验卡。"
+    - "{name} 这一发开出了 {duration}，属实欧气。"
+  # 禁言失败时的兜底文案，占位：{reason}
+  failure_replies:
+    - "盲盒开不动：{reason}"

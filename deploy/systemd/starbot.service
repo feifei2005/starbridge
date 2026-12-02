@@ -1,0 +1,21 @@
+[Unit]
+Description=StarBot
+Wants=network-online.target
+After=network-online.target starbridge.service
+Requires=starbridge.service
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/starbot
+ExecStart=/opt/python3.11/bin/python3.11 /opt/starbot/main.py
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,21 @@
+[Unit]
+Description=StarBridge QQ Official API Adapter
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/opt/starbot-adapter
+EnvironmentFile=/etc/starbridge/starbridge.env
+ExecStart=/opt/starbot-adapter/starbridge -config /opt/starbot-adapter/config.yaml
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

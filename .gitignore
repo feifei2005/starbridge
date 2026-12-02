@@ -1,0 +1,22 @@
+# 本地配置与运行数据（含真实 AppID / AppSecret / AdminToken，切勿提交）
+/config.yaml
+/data/
+*.log
+
+# 编译产物（请走 GitHub Releases）
+# 注意：必须用前导斜杠锚定根目录，否则会连带忽略 cmd/starbridge、cmd/blindbox 源码目录
+/starbridge
+/starbridge.exe
+/starbridge-linux-amd64
+/starbridge-*-amd64
+/starbridge-*-arm64
+/blindbox
+/blindbox.exe
+/blindbox-linux-amd64
+/blindbox-*-amd64
+/blindbox-*-arm64
+*.test
+
+# 工作产物与临时目录
+/outputs/
+/.codex-xlsx-work/

@@ -1,0 +1,14 @@
+services:
+  starbridge:
+    build: .
+    restart: unless-stopped
+    environment:
+      QQ_BOT_APP_ID: "${QQ_BOT_APP_ID}"
+      QQ_BOT_CLIENT_SECRET: "${QQ_BOT_CLIENT_SECRET}"
+      STARBRIDGE_ADMIN_TOKEN: "${STARBRIDGE_ADMIN_TOKEN}"
+      TZ: "Asia/Shanghai"
+    ports:
+      - "127.0.0.1:7827:7827"
+    volumes:
+      - "./config.yaml:/app/config.yaml:ro"
+      - "./data:/app/data"

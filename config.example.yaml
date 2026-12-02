@@ -1,0 +1,76 @@
+server:
+  # StarBot 默认连接 localhost:7827。
+  # 同机部署只监听回环地址；跨机器访问时再改为 0.0.0.0 并配置防火墙。
+  listen: "127.0.0.1:7827"
+  state_file: "data/mappings.json"
+  # 非空时启用 GET /admin/mappings，用于查看已观察到的 OpenID。
+  admin_token: "${STARBRIDGE_ADMIN_TOKEN}"
+
+mapping_storage:
+  # file 适合单机测试；生产可改成 redis，复用 StarBot 的 Redis 服务。
+  type: "file"
+  redis:
+    address: "127.0.0.1:6379"
+    username: ""
+    password: "${STARBOT_REDIS_PASSWORD}"
+    db: 0
+    key: "starbridge:mappings:v1"
+
+qq:
+  app_id: "${QQ_BOT_APP_ID}"
+  client_secret: "${QQ_BOT_CLIENT_SECRET}"
+  api_base: "https://api.bot.qq.com"
+  token_url: "https://api.bot.qq.com/app/getAppAccessToken"
+  # 留空时通过 GET /gateway 自动发现。
+  gateway_url: ""
+  # GROUP_AND_C2C_EVENT = 1 << 25
+  intents: 33554432
+
+mirai:
+  # 官方机器人没有可供 Mirai 使用的普通 QQ 号。这是给 StarBot 使用的正整数别名，
+  # 必须和 StarBot 数据源中 Bot.qq 的值相同。
+  account: 900000001
+  verify_key: "StarBot"
+
+behavior:
+  # false 时仍记录新群 OpenID，但在加入 mappings.groups 前不向 StarBot 投递事件。
+  accept_unmapped_groups: false
+  # AtAll 映射方式（20261026 起官方支持 <qqbot-at-everyone />）：
+  #   tag  用 <qqbot-at-everyone />，需要机器人在该群是管理员，且每个群每天只能发 1 次
+  #   text 用 at_all_text 的固定文案替代（旧行为）
+  #   off  直接丢弃 @全体 元素
+  at_all_mode: "tag"
+  at_all_text: "@全体成员（QQ 官方机器人不支持 @全体）"
+  # At 指定成员映射方式：
+  #   legacy   用 <@member_openid>，当前仍可用但官方已标记"即将弃用"
+  #   markdown 用 <qqbot-at-user id="" />，群聊下官方只认 markdown 消息，
+  #            选择该项时含 @ 的文本会自动按 msg_type=2 发送
+  at_user_mode: "legacy"
+  # 未用 /设置机器人权限 声明时，机器人在群里的默认身份。
+  # StarBot 依据该值判断能否 @全体成员：不是 ADMINISTRATOR/OWNER 就会剥掉 AtAll。
+  bot_permission: "MEMBER"
+  unknown_at_format: "@%d"
+  # StarBot 很多命令回复不带 Mirai quote；在此窗口内自动关联同目标的最近入站消息。
+  # 超出窗口的直播/动态推送仍按 QQ 主动消息发送。
+  passive_reply_window: "30s"
+  global_send_interval: "1.1s"
+  target_send_interval: "3.1s"
+
+bindings:
+  enabled: true
+  # QQ 事件能可靠提供 OWNER/ADMINISTRATOR 时建议开启；若平台只上报 MEMBER，需关闭。
+  group_admin_only: true
+  command_prefix: "/"
+  group_command: "绑定群"
+  user_command: "绑定QQ"
+  group_rebind_command: "换绑群"
+  user_rebind_command: "换绑QQ"
+  user_unbind_command: "解绑QQ"
+  grant_admin_command: "设为管理员"
+  revoke_admin_command: "取消管理员"
+  list_admin_command: "管理员列表"
+  bot_permission_command: "设置机器人权限"
+mappings:
+  # 推荐使用聊天绑定命令动态建立映射。需要管理员静态映射时再按使用指南填写。
+  groups: []
+  users: []
