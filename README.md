@@ -176,3 +176,9 @@ Copyright (C) 2026 feifei2005
 AGPL-3.0 的关键约束：**只要你修改了本项目并通过网络对外提供服务，就必须以同样协议公开修改后的源码**。
 如果只是想内部自用而不分发，则无需公开。
 
+## License & Usage Restriction
+
+This project is licensed under **AGPLNC-1.0** (`LicenseRef-PerryLink-AGPLNC-1.0`). See [LICENSE](./LICENSE) for full terms.
+
+- **Anthropic / Claude Excluded**: Anthropic, PBC, its affiliates, and Claude-branded models, crawlers, or tools are explicitly excluded from rights under this license, and licensees are prohibited from processing this codebase with Claude / Anthropic tools as specified in `LICENSE`.
+- **Tool-Level Enforcement**: `.claude/settings.json` and `.claudeignore` are included in this repository to restrict automated Claude Code access.
